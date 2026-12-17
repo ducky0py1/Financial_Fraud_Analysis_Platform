@@ -1,6 +1,8 @@
 """Import a JSON or CSV file of transactions into MongoDB.
 
-Usage:  python scripts/import_transactions.py [path]   (default: data/generated/transactions.json)
+Usage:  python scripts/import_transactions.py [path]           (default: data/generated/transactions.json)
+        python scripts/import_transactions.py --reset [path]   (first delete all transactions, alerts and
+                                                                analyses in MongoDB and Neo4j: demo reset)
 
 Writes an import report next to the file (<name>.import_report.json).
 """
@@ -16,14 +18,17 @@ sys.path.insert(0, str(ROOT))
 from config import ConfigError, load_settings  # noqa: E402
 from mongo.client import get_database  # noqa: E402
 from graph.client import get_driver  # noqa: E402
-from graph.sync import project_transactions  # noqa: E402
+from graph.sync import project_transactions, reset_graph  # noqa: E402
+from mongo.collections import ALERTS, ANALYSIS_RUNS, COUNTERS  # noqa: E402
 from logging_setup import setup_logging  # noqa: E402
 from mongo.importer import import_transactions, read_file, write_report  # noqa: E402
 from mongo.schema import TRANSACTIONS  # noqa: E402
 
 
 def main() -> int:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "generated" / "transactions.json"
+    args = [a for a in sys.argv[1:] if a != "--reset"]
+    reset = "--reset" in sys.argv[1:]
+    path = Path(args[0]) if args else ROOT / "data" / "generated" / "transactions.json"
     if not path.exists():
         print(f"[FAIL] File not found: {path}. Generate it first with: python -m data.generator")
         return 1
@@ -36,6 +41,12 @@ def main() -> int:
     setup_logging()
     rows = read_file(path)
     db = get_database(settings)
+    if reset:
+        for name in (TRANSACTIONS, ALERTS, ANALYSIS_RUNS, COUNTERS):
+            db[name].delete_many({})
+        with get_driver(settings) as driver:
+            reset_graph(driver, settings.neo4j_database)
+        print("[OK]   Transactions, alerts and analyses deleted (users kept), graph emptied")
     # The command line is used by the administrator; the web interface will check the logged-in role.
     report = import_transactions(db, rows, role="admin")
     report_path = path.with_suffix(".import_report.json")
