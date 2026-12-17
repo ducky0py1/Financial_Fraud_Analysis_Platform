@@ -26,3 +26,4 @@ Thumbs.db
 exports/
 *.log
 *.import_report.json
+logs/

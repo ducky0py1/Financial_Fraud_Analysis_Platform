@@ -75,3 +75,35 @@ def test_projection_matches_mongodb_and_finds_injected_scenarios():
         )
         assert records[0]["s"] == ["ACC002"]
         project_transactions(driver, [doc], settings.neo4j_database)
+
+
+@pytest.mark.skipif(os.environ.get("RUN_INTEGRATION") != "1", reason="needs MongoDB and Neo4j (RUN_INTEGRATION=1)")
+def test_crud_keeps_mongodb_and_neo4j_identical():
+    from config import load_settings
+    from graph.client import get_driver
+    from graph.sync import graph_counts, sync_all
+    from mongo.client import get_database
+    from mongo.schema import TRANSACTIONS
+    from mongo.transactions import TransactionService
+
+    settings = load_settings()
+    db = get_database(settings)
+    with get_driver(settings) as driver:
+        sync_all(db, driver, settings.neo4j_database, reset=True)
+        service = TransactionService(db, driver, settings.neo4j_database)
+        before_nodes, _ = graph_counts(driver, settings.neo4j_database)
+
+        new = dict(SAMPLES[0], transaction_id="TRX9001", sender_account="ACC901",
+                   receiver_account="ACC902", beneficiary_id="BEN902", device_id="DEV801")
+        assert service.create(new).graph_synced
+        assert service.update("TRX9001", {"amount": 1234.5, "device_id": "DEV802"}).graph_synced
+        records, _, _ = driver.execute_query(
+            "MATCH (:Transaction {transaction_id: 'TRX9001'})-[:VIA_DEVICE]->(d) RETURN d.device_id AS d, "
+            "EXISTS { MATCH (:Device {device_id: 'DEV801'}) } AS old_device_left",
+            database_=settings.neo4j_database)
+        assert records[0]["d"] == "DEV802" and records[0]["old_device_left"] is False
+
+        assert service.delete("TRX9001").graph_synced
+        nodes, _ = graph_counts(driver, settings.neo4j_database)
+        assert nodes == before_nodes  # the new accounts, device and beneficiary were orphans and are gone
+        assert nodes["Transaction"] == db[TRANSACTIONS].count_documents({})

@@ -80,3 +80,19 @@ transactions in MongoDB and in Neo4j.
 | `beneficiary_id` | `Beneficiary` + `TO_BENEFICIARY` |
 | `device_id` | `Device` + `VIA_DEVICE` and `USED_DEVICE` |
 | other fields | properties of `Transaction` |
+
+## Immediate synchronisation (create, update, delete)
+
+Every change goes through `mongo/transactions.py` (`TransactionService`), which writes MongoDB first and then
+updates Neo4j straight away:
+
+| Operation in MongoDB | Effect in Neo4j |
+|---|---|
+| create (form or file import) | the transaction node and its relationships are created |
+| update (amount, device, accounts…) | the old relationships are replaced, `USED_DEVICE` is recomputed |
+| delete | the transaction node is removed, then accounts, devices and beneficiaries left without any link |
+
+If Neo4j is unavailable, the MongoDB change is kept (MongoDB is the source of truth), the error is shown to the
+user and written to `logs/app.log`, and `python scripts/sync_graph.py` brings the graph back in line.
+After each operation MongoDB and Neo4j hold the same number of transactions (checked by
+`tests/test_graph_sync.py` with `RUN_INTEGRATION=1`).

@@ -66,6 +66,26 @@ SET u.count = uses, u.first_seen = first_seen, u.last_seen = last_seen
 """
 
 
+_DELETE_TRANSACTIONS = """
+UNWIND $ids AS id
+MATCH (t:Transaction {transaction_id: id})
+OPTIONAL MATCH (a:Account)-[:SENT]->(t)
+WITH t, collect(DISTINCT a.account_id) AS senders
+DETACH DELETE t
+WITH senders
+UNWIND senders AS acc
+RETURN collect(DISTINCT acc) AS accounts
+"""
+
+# Accounts, devices and beneficiaries no longer linked to any transaction.
+_DELETE_ORPHANS = """
+MATCH (n)
+WHERE (n:Account OR n:Device OR n:Beneficiary) AND NOT (n)--()
+DELETE n
+RETURN count(n) AS removed
+"""
+
+
 @dataclass
 class SyncReport:
     transactions: int
@@ -102,8 +122,22 @@ def project_transactions(driver: Driver, docs: list[dict], database: str = "neo4
             tx.run(_UPSERT, rows=rows).consume()
             accounts |= {r["sender_account"] for r in rows}
             tx.run(_REFRESH_USED_DEVICE, accounts=sorted(accounts)).consume()
+            tx.run(_DELETE_ORPHANS).consume()
         session.execute_write(work)
     return len(rows)
+
+
+def delete_transactions(driver: Driver, transaction_ids: list[str], database: str = "neo4j") -> None:
+    """Remove transactions from the graph, then the relationships and nodes that became orphans."""
+    if not transaction_ids:
+        return
+    with driver.session(database=database) as session:
+        def work(tx):
+            record = tx.run(_DELETE_TRANSACTIONS, ids=list(transaction_ids)).single()
+            accounts = record["accounts"] if record else []
+            tx.run(_REFRESH_USED_DEVICE, accounts=accounts).consume()
+            tx.run(_DELETE_ORPHANS).consume()
+        session.execute_write(work)
 
 
 def project_all(db: Database, driver: Driver, database: str = "neo4j", batch_size: int = 250) -> int:
