@@ -52,7 +52,10 @@ python scripts/import_transactions.py
 # 6. Project the transactions into the Neo4j graph
 python scripts/sync_graph.py
 
-# 7. Run the tests (integration tests against the real databases: set RUN_INTEGRATION=1)
+# 7. Run an analysis (rules R1, R2, R3): alerts are stored in MongoDB
+python scripts/run_analysis.py
+
+# 8. Run the tests (integration tests against the real databases: set RUN_INTEGRATION=1)
 pytest
 ```
 
@@ -64,6 +67,8 @@ pytest
 - [Neo4j graph model](docs/graph_model.md)
 - [Sample transactions](docs/sample_transaction.json)
 - [Fictitious dataset and import](docs/dataset.md)
+- [Detection rules, priorities and analysis history](docs/rules.md)
+- [Analysis queries (MongoDB aggregations, Cypher traversals)](docs/queries.md)
 
 ## Git workflow
 

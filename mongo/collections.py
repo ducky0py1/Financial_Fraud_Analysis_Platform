@@ -13,6 +13,7 @@ from mongo.schema import ensure_transactions_collection
 ALERTS = "alerts"
 ANALYSIS_RUNS = "analysis_runs"
 USERS = "users"
+COUNTERS = "counters"
 
 RULES = ("R1", "R2", "R3")
 PRIORITIES = ("high", "medium", "low")
@@ -40,9 +41,14 @@ ALERT_SCHEMA = {
                     "transactions": _string_list,
                 },
             },
-            # Same situation detected again in a later run -> same signature.
+            "details": {"bsonType": "object"},
+            # Same situation detected again in a later run -> same signature, no new alert.
             "signature": {"bsonType": "string"},
             "created_at": {"bsonType": "date"},
+            "last_run_id": {"bsonType": "string"},
+            "last_detected_at": {"bsonType": "date"},
+            "run_ids": _string_list,
+            "times_detected": {"bsonType": ["int", "long"], "minimum": 1},
         },
     }
 }
@@ -60,6 +66,9 @@ ANALYSIS_RUN_SCHEMA = {
             "transactions_examined": {"bsonType": ["int", "long"], "minimum": 0},
             "rules_executed": _string_list,
             "alerts_count": {"bsonType": ["int", "long"], "minimum": 0},
+            "new_alerts": {"bsonType": ["int", "long"], "minimum": 0},
+            "repeated_alerts": {"bsonType": ["int", "long"], "minimum": 0},
+            "alerts_per_rule": {"bsonType": "object"},
             "errors": _string_list,
         },
     }
@@ -85,7 +94,7 @@ COLLECTIONS = {
         IndexModel([("alert_id", ASCENDING)], unique=True, name="uniq_alert_id"),
         IndexModel([("run_id", ASCENDING)], name="run"),
         IndexModel([("rule", ASCENDING), ("priority", ASCENDING), ("created_at", DESCENDING)], name="filters"),
-        IndexModel([("signature", ASCENDING)], name="signature"),
+        IndexModel([("signature", ASCENDING)], unique=True, name="uniq_signature"),
     ]),
     ANALYSIS_RUNS: (ANALYSIS_RUN_SCHEMA, [
         IndexModel([("run_id", ASCENDING)], unique=True, name="uniq_run_id"),
@@ -95,6 +104,15 @@ COLLECTIONS = {
         IndexModel([("username", ASCENDING)], unique=True, name="uniq_username"),
     ]),
 }
+
+
+def next_id(db: Database, name: str, prefix: str, width: int = 4) -> str:
+    """Atomic sequence (findOneAndUpdate + $inc), e.g. next_id(db, "alerts", "ALT") -> "ALT0001"."""
+    from pymongo import ReturnDocument
+
+    counter = db[COUNTERS].find_one_and_update({"_id": name}, {"$inc": {"value": 1}},
+                                              upsert=True, return_document=ReturnDocument.AFTER)
+    return f"{prefix}{counter['value']:0{width}d}"
 
 
 def ensure_collection(db: Database, name: str, validator: dict, indexes: list[IndexModel]) -> None:
