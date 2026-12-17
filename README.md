@@ -1,3 +1,63 @@
 # Financial Fraud Analysis Platform
 
 Fraud detection platform combining MongoDB (transaction storage) and Neo4j (graph analysis of accounts, devices and beneficiaries), with an explainable rule engine and a Streamlit dashboard.
+
+```
+fictitious transactions → MongoDB → projection to Neo4j → rule engine → alert dashboard
+```
+
+## Project structure
+
+| Folder / file | Role |
+|---|---|
+| `config.py` | Reads the configuration from `.env` and stops with a clear message if a variable is missing. |
+| `data/` | Fictitious datasets (generated files are not committed). |
+| `mongo/` | MongoDB access: connection, `transactions` schema, validation, indexes, aggregations. |
+| `graph/` | Neo4j access: connection, graph model, constraints, MongoDB → Neo4j synchronisation. |
+| `rules/` | Explainable detection rules (R1 shared device, R2 common beneficiary, R3 transfer chain). |
+| `app/` | Streamlit interface: login, dashboard, filters, admin CRUD, PDF export. |
+| `scripts/` | Command-line utilities (connection check, database initialisation, import). |
+| `tests/` | Automated tests (pytest), positive and negative cases. |
+| `docs/` | Data model, graph model and other documentation. |
+
+## Requirements
+
+- Python 3.11 or later
+- MongoDB Community (local install, port 27017)
+- Neo4j Community 5 (local install, Bolt port 7687)
+
+## Setup
+
+```bash
+# 1. Virtual environment and dependencies
+python -m venv venv
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
+pip install -r requirements.txt
+
+# 2. Configuration: copy the example and put your own Neo4j password
+copy .env.example .env         # Windows
+# cp .env.example .env         # macOS / Linux
+
+# 3. Start MongoDB and Neo4j, then check both connections
+python scripts/check_connections.py
+
+# 4. Create the collection validator, indexes and graph constraints
+python scripts/init_databases.py
+
+# 5. Run the tests
+pytest
+```
+
+`.env` is ignored by Git: passwords never go into the repository.
+
+## Documentation
+
+- [MongoDB transaction schema](docs/transaction_schema.md)
+- [Neo4j graph model](docs/graph_model.md)
+- [Sample transactions](docs/sample_transaction.json)
+
+## Git workflow
+
+- `main`: stable version, updated by a pull request from `dev` at the end of each sprint.
+- `dev`: daily work.
