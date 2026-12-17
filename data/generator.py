@@ -60,6 +60,7 @@ class Generator:
     scenarios: list[dict] = field(default_factory=list)
     next_device: int = 1
     next_mule: int = FIRST_MULE_ACCOUNT
+    scenario_accounts: set = field(default_factory=set)
 
     def __post_init__(self) -> None:
         self.rng = random.Random(self.seed)
@@ -78,6 +79,12 @@ class Generator:
         device = f"DEV{self.next_device:03d}"
         self.next_device += 1
         return device
+
+    def _pick(self, k: int) -> list[str]:
+        """Pick ordinary accounts not used by another scenario, so scenarios only overlap on purpose."""
+        chosen = self.rng.sample([a for a in self.accounts if a not in self.scenario_accounts], k)
+        self.scenario_accounts.update(chosen)
+        return chosen
 
     def _new_mule(self) -> str:
         acc = account_id(self.next_mule)
@@ -117,7 +124,7 @@ class Generator:
         """R1: one mobile device used by 3, 4 and 5 different accounts within a few days."""
         for size in (3, 4, 5):
             device = self._new_device()
-            owners = self.rng.sample(self.accounts, size)
+            owners = self._pick(size)
             start = self._random_time(margin_days=7)
             docs = []
             for i, acc in enumerate(owners):
@@ -131,7 +138,7 @@ class Generator:
         """R2: 3, 4 and 5 unrelated accounts send money to the same beneficiary within 6 hours."""
         for size in (3, 4, 5):
             receiver = self._new_mule()
-            senders = self.rng.sample(self.accounts, size)
+            senders = self._pick(size)
             start = self._random_time(margin_days=1)
             docs = []
             for acc in senders:
@@ -144,7 +151,7 @@ class Generator:
     def inject_transfer_chains(self) -> None:
         """R3: chains of 3, 4 and 5 successive transfers within a few hours (layering)."""
         for hops in (3, 4, 5):
-            chain = [self.rng.choice(self.accounts)] + [self._new_mule() for _ in range(hops)]
+            chain = self._pick(1) + [self._new_mule() for _ in range(hops)]
             when = self._random_time(margin_days=1)
             amount = self.rng.uniform(15000, 40000)
             docs = []
@@ -158,9 +165,9 @@ class Generator:
     def inject_combined_ring(self) -> None:
         """R1 + R3: mule accounts operated from the same device pass money along a chain."""
         device = self._new_device()
-        source = self.rng.choice(self.accounts)
+        source, destination = self._pick(2)
         mules = [self._new_mule() for _ in range(3)]
-        chain = [source] + mules + [self.rng.choice(self.accounts)]
+        chain = [source] + mules + [destination]
         when = self._random_time(margin_days=1)
         amount = self.rng.uniform(20000, 30000)
         docs = []

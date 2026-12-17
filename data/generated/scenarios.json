@@ -9,9 +9,9 @@
       "ACC026"
     ],
     "transaction_ids": [
-      "TRX0400",
-      "TRX0335",
-      "TRX0340"
+      "TRX0409",
+      "TRX0346",
+      "TRX0350"
     ]
   },
   {
@@ -19,16 +19,16 @@
     "description": "Device DEV108 used by 4 distinct accounts",
     "device_id": "DEV108",
     "accounts": [
-      "ACC045",
-      "ACC066",
-      "ACC052",
-      "ACC069"
+      "ACC047",
+      "ACC069",
+      "ACC054",
+      "ACC072"
     ],
     "transaction_ids": [
-      "TRX0120",
-      "TRX0131",
-      "TRX0121",
-      "TRX0183"
+      "TRX0134",
+      "TRX0145",
+      "TRX0135",
+      "TRX0197"
     ]
   },
   {
@@ -36,18 +36,18 @@
     "description": "Device DEV109 used by 5 distinct accounts",
     "device_id": "DEV109",
     "accounts": [
-      "ACC050",
-      "ACC074",
+      "ACC053",
       "ACC025",
-      "ACC033",
-      "ACC006"
+      "ACC035",
+      "ACC006",
+      "ACC060"
     ],
     "transaction_ids": [
-      "TRX0309",
-      "TRX0297",
-      "TRX0331",
-      "TRX0336",
-      "TRX0294"
+      "TRX0038",
+      "TRX0025",
+      "TRX0048",
+      "TRX0058",
+      "TRX0024"
     ]
   },
   {
@@ -55,9 +55,9 @@
     "description": "3 accounts paid beneficiary BEN101 within 6 hours",
     "beneficiary_id": "BEN101",
     "accounts": [
-      "ACC054",
-      "ACC049",
-      "ACC023"
+      "ACC064",
+      "ACC057",
+      "ACC024"
     ],
     "transaction_ids": [
       "TRX0461",
@@ -70,16 +70,16 @@
     "description": "4 accounts paid beneficiary BEN102 within 6 hours",
     "beneficiary_id": "BEN102",
     "accounts": [
-      "ACC022",
-      "ACC011",
-      "ACC037",
-      "ACC066"
+      "ACC023",
+      "ACC012",
+      "ACC043",
+      "ACC050"
     ],
     "transaction_ids": [
-      "TRX0250",
-      "TRX0251",
-      "TRX0254",
-      "TRX0253"
+      "TRX0068",
+      "TRX0067",
+      "TRX0072",
+      "TRX0070"
     ]
   },
   {
@@ -87,57 +87,57 @@
     "description": "5 accounts paid beneficiary BEN103 within 6 hours",
     "beneficiary_id": "BEN103",
     "accounts": [
-      "ACC014",
-      "ACC055",
-      "ACC029",
-      "ACC023",
-      "ACC067"
+      "ACC077",
+      "ACC066",
+      "ACC075",
+      "ACC067",
+      "ACC076"
     ],
     "transaction_ids": [
-      "TRX0355",
-      "TRX0359",
-      "TRX0358",
-      "TRX0357",
-      "TRX0360"
+      "TRX0084",
+      "TRX0080",
+      "TRX0086",
+      "TRX0085",
+      "TRX0081"
     ]
   },
   {
     "rule": "R3",
-    "description": "Chain of 3 transfers: ACC031 -> ACC104 -> ACC105 -> ACC106",
+    "description": "Chain of 3 transfers: ACC078 -> ACC104 -> ACC105 -> ACC106",
     "accounts": [
-      "ACC031",
+      "ACC078",
       "ACC104",
       "ACC105",
       "ACC106"
     ],
     "transaction_ids": [
-      "TRX0211",
-      "TRX0212",
-      "TRX0214"
+      "TRX0216",
+      "TRX0218",
+      "TRX0221"
     ]
   },
   {
     "rule": "R3",
-    "description": "Chain of 4 transfers: ACC043 -> ACC107 -> ACC108 -> ACC109 -> ACC110",
+    "description": "Chain of 4 transfers: ACC005 -> ACC107 -> ACC108 -> ACC109 -> ACC110",
     "accounts": [
-      "ACC043",
+      "ACC005",
       "ACC107",
       "ACC108",
       "ACC109",
       "ACC110"
     ],
     "transaction_ids": [
-      "TRX0324",
-      "TRX0326",
-      "TRX0328",
-      "TRX0330"
+      "TRX0329",
+      "TRX0330",
+      "TRX0334",
+      "TRX0337"
     ]
   },
   {
     "rule": "R3",
-    "description": "Chain of 5 transfers: ACC050 -> ACC111 -> ACC112 -> ACC113 -> ACC114 -> ACC115",
+    "description": "Chain of 5 transfers: ACC021 -> ACC111 -> ACC112 -> ACC113 -> ACC114 -> ACC115",
     "accounts": [
-      "ACC050",
+      "ACC021",
       "ACC111",
       "ACC112",
       "ACC113",
@@ -145,29 +145,29 @@
       "ACC115"
     ],
     "transaction_ids": [
-      "TRX0414",
-      "TRX0415",
-      "TRX0416",
-      "TRX0419",
-      "TRX0423"
+      "TRX0320",
+      "TRX0321",
+      "TRX0322",
+      "TRX0323",
+      "TRX0324"
     ]
   },
   {
     "rule": "R1+R3",
-    "description": "Mule ring on device DEV119: ACC054 -> ACC116 -> ACC117 -> ACC118 -> ACC003",
+    "description": "Mule ring on device DEV119: ACC034 -> ACC116 -> ACC117 -> ACC118 -> ACC022",
     "device_id": "DEV119",
     "accounts": [
-      "ACC054",
+      "ACC034",
       "ACC116",
       "ACC117",
       "ACC118",
-      "ACC003"
+      "ACC022"
     ],
     "transaction_ids": [
-      "TRX0421",
-      "TRX0422",
-      "TRX0424",
-      "TRX0427"
+      "TRX0367",
+      "TRX0369",
+      "TRX0370",
+      "TRX0373"
     ]
   }
 ]

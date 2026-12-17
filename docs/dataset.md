@@ -30,7 +30,8 @@ Use `--count` and `--seed` to produce other datasets.
 | R3 transfer chain | 3 | chains of 3, 4 and 5 successive transfers within a few hours, each intermediary keeping 1–7 % |
 | R1 + R3 | 1 | three mule accounts operated from the same device pass money along a chain |
 
-Accounts `ACC101` and above only exist in these scenarios (mule accounts).
+Accounts `ACC101` and above only exist in these scenarios (mule accounts). Each scenario uses different
+ordinary accounts, so two scenarios only share accounts when it is intended (the mule ring).
 With seed 42, the ordinary activity triggers none of the three rules by accident (checked by `tests/test_generator.py`),
 so every alert can be traced back to a scenario in `scenarios.json`.
 

@@ -46,9 +46,9 @@ def test_cypher_traversals(dbs):
     from graph import queries
 
     _, driver, database = dbs
-    path = queries.run(driver, "money_path", database, from_account="ACC031", to_account="ACC106")
-    assert path[0]["accounts"] == ["ACC031", "ACC104", "ACC105", "ACC106"]
+    path = queries.run(driver, "money_path", database, from_account="ACC078", to_account="ACC106")
+    assert path[0]["accounts"] == ["ACC078", "ACC104", "ACC105", "ACC106"]
     shared = queries.run(driver, "accounts_sharing_device", database, account_id="ACC116")
     assert shared[0]["device"] == "DEV119"
-    assert queries.run(driver, "account_neighbours", database, account_id="ACC031")
+    assert queries.run(driver, "account_neighbours", database, account_id="ACC078")
     assert len(queries.run(driver, "device_network", database, device_id="DEV109")) == 5
