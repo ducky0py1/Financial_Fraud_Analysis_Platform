@@ -49,7 +49,10 @@ python scripts/init_databases.py
 python -m data.generator
 python scripts/import_transactions.py
 
-# 6. Run the tests
+# 6. Project the transactions into the Neo4j graph
+python scripts/sync_graph.py
+
+# 7. Run the tests (integration tests against the real databases: set RUN_INTEGRATION=1)
 pytest
 ```
 

@@ -17,7 +17,7 @@ graph LR
 | Label | Key (unique constraint) | Properties |
 |---|---|---|
 | `Account` | `account_id` | |
-| `Device` | `device_id` | |
+| `Device` | `device_id` | `kind`: `personal` (web, mobile), `atm` or `branch` |
 | `Beneficiary` | `beneficiary_id` | |
 | `Transaction` | `transaction_id` | `amount`, `currency`, `timestamp`, `transaction_type`, `status`, `channel`, `location` |
 
@@ -40,8 +40,8 @@ needed for explainable rules and for the time windows of R2 and R3.
 ## Example queries
 
 ```cypher
-// R1 - devices used by at least 3 distinct accounts
-MATCH (a:Account)-[:USED_DEVICE]->(d:Device)
+// R1 - personal devices used by at least 3 distinct accounts (ATMs and branch terminals are shared by nature)
+MATCH (a:Account)-[:USED_DEVICE]->(d:Device {kind: 'personal'})
 WITH d, collect(DISTINCT a.account_id) AS accounts
 WHERE size(accounts) >= 3
 RETURN d.device_id, accounts;
@@ -50,10 +50,25 @@ RETURN d.device_id, accounts;
 MATCH p = (a1:Account)-[:SENT]->(t1:Transaction)-[:RECEIVED_BY]->(a2:Account)
           -[:SENT]->(t2:Transaction)-[:RECEIVED_BY]->(a3:Account)
           -[:SENT]->(t3:Transaction)-[:RECEIVED_BY]->(a4:Account)
-WHERE t1.timestamp < t2.timestamp < t3.timestamp
-  AND duration.between(t1.timestamp, t3.timestamp).hours < 24
+WHERE t1.timestamp < t2.timestamp AND t2.timestamp < t3.timestamp
+  AND t3.timestamp <= t1.timestamp + duration({hours: 24})
 RETURN p;
 ```
+
+Note: `duration.between(a, b).hours` only returns the hours *component* (days are counted separately),
+so time windows are written as `t3.timestamp <= t1.timestamp + duration({hours: 24})`.
+
+## Building the graph
+
+```bash
+python scripts/sync_graph.py          # project every MongoDB transaction (safe to run again)
+python scripts/sync_graph.py --reset  # empty the graph, then rebuild it
+```
+
+The projection (`graph/sync.py`) is idempotent: a transaction projected twice, or projected again after a
+change in MongoDB, still has exactly one node and up-to-date relationships, and the `USED_DEVICE`
+shortcut of the accounts concerned is recomputed. The script ends by comparing the number of
+transactions in MongoDB and in Neo4j.
 
 ## Consistency with MongoDB
 
