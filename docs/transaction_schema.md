@@ -47,10 +47,45 @@ Examples: [sample_transaction.json](sample_transaction.json).
 | `beneficiary_time` | `beneficiary_id`, `timestamp` desc | rule R2 (common beneficiary) |
 | `time` | `timestamp` desc | period filters, dashboard |
 
-## Other collections (later sprints)
+## Other collections
 
-| Collection | Content |
-|---|---|
-| `alerts` | Rule, priority, explanation, entities involved, analysis run id |
-| `analysis_runs` | History of each analysis execution |
-| `users` | Login, hashed password, role (Admin / Analyst) |
+All collections get a `$jsonSchema` validator and their indexes from `python scripts/init_databases.py`
+(code: `mongo/collections.py`).
+
+### `alerts`
+
+| Field | Type | Notes |
+|---|---|---|
+| `alert_id` | string `ALT…` | unique |
+| `run_id` | string `RUN…` | analysis that produced the alert |
+| `rule` | `R1`, `R2`, `R3` | |
+| `priority` | `high`, `medium`, `low` | |
+| `description` | string | plain-language explanation of why the alert was raised |
+| `entities` | object | `accounts`, `devices`, `beneficiaries`, `transactions` (lists of ids) |
+| `signature` | string | identical when the same situation is detected again in a later run |
+| `created_at` | date | |
+
+Indexes: unique `alert_id`; `run_id`; (`rule`, `priority`, `created_at`) for the combined filters; `signature`.
+
+### `analysis_runs`
+
+| Field | Type | Notes |
+|---|---|---|
+| `run_id` | string `RUN…` | unique |
+| `started_at`, `finished_at` | date | |
+| `status` | `running`, `completed`, `failed` | |
+| `triggered_by` | string | username |
+| `transactions_examined` | int | |
+| `rules_executed` | list of strings | |
+| `alerts_count` | int | |
+| `errors` | list of strings | |
+
+### `users`
+
+| Field | Type | Notes |
+|---|---|---|
+| `username` | string | unique |
+| `password_hash` | string | never the plain password |
+| `role` | `admin`, `analyst` | |
+| `active` | bool | |
+| `created_at`, `last_login` | date | |
