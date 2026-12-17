@@ -1,8 +1,6 @@
 # data/
 
-Fictitious datasets used by the platform.
-
-- `generated/` (ignored by Git) receives the output of the transaction generator (sprint 2).
-- Small, hand-written fixtures used by the tests can be committed here.
+- `generator.py`: builds the fictitious dataset (`python -m data.generator`), see [docs/dataset.md](../docs/dataset.md).
+- `generated/`: the 500 transactions (JSON and CSV) and the manifest of injected scenarios.
 
 No real banking data is ever stored in this repository.

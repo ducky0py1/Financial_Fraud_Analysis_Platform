@@ -23,6 +23,6 @@ env/
 Thumbs.db
 
 # Generated files
-data/generated/
 exports/
 *.log
+*.import_report.json
