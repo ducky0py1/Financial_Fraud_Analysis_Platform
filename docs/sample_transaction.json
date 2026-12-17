@@ -1,0 +1,41 @@
+[
+  {
+    "transaction_id": "TRX001",
+    "sender_account": "ACC001",
+    "receiver_account": "ACC002",
+    "beneficiary_id": "BEN002",
+    "device_id": "DEV001",
+    "amount": 5000,
+    "currency": "MAD",
+    "timestamp": "2026-11-18T10:30:00",
+    "transaction_type": "transfer",
+    "status": "completed",
+    "channel": "mobile",
+    "location": "Casablanca"
+  },
+  {
+    "transaction_id": "TRX002",
+    "sender_account": "ACC003",
+    "beneficiary_id": "BEN101",
+    "device_id": "DEV004",
+    "amount": 349.9,
+    "currency": "MAD",
+    "timestamp": "2026-11-18T12:05:00",
+    "transaction_type": "payment",
+    "status": "completed",
+    "channel": "web",
+    "location": "Rabat"
+  },
+  {
+    "transaction_id": "TRX003",
+    "sender_account": "ACC001",
+    "device_id": "DEV900",
+    "amount": 2000,
+    "currency": "MAD",
+    "timestamp": "2026-11-18T18:40:00",
+    "transaction_type": "withdrawal",
+    "status": "completed",
+    "channel": "atm",
+    "location": "Casablanca"
+  }
+]
