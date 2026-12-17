@@ -11,7 +11,7 @@ fictitious transactions → MongoDB → projection to Neo4j → rule engine → 
 | Folder / file | Role |
 |---|---|
 | `config.py` | Reads the configuration from `.env` and stops with a clear message if a variable is missing. |
-| `data/` | Fictitious datasets (generated files are not committed). |
+| `data/` | Transaction generator and the generated dataset (`data/generated/`). |
 | `mongo/` | MongoDB access: connection, `transactions` schema, validation, indexes, aggregations. |
 | `graph/` | Neo4j access: connection, graph model, constraints, MongoDB → Neo4j synchronisation. |
 | `rules/` | Explainable detection rules (R1 shared device, R2 common beneficiary, R3 transfer chain). |
@@ -42,10 +42,14 @@ copy .env.example .env         # Windows
 # 3. Start MongoDB and Neo4j, then check both connections
 python scripts/check_connections.py
 
-# 4. Create the collection validator, indexes and graph constraints
+# 4. Create the collections (validators, indexes) and graph constraints
 python scripts/init_databases.py
 
-# 5. Run the tests
+# 5. Generate the 500 fictitious transactions and import them into MongoDB
+python -m data.generator
+python scripts/import_transactions.py
+
+# 6. Run the tests
 pytest
 ```
 
@@ -56,6 +60,7 @@ pytest
 - [MongoDB transaction schema](docs/transaction_schema.md)
 - [Neo4j graph model](docs/graph_model.md)
 - [Sample transactions](docs/sample_transaction.json)
+- [Fictitious dataset and import](docs/dataset.md)
 
 ## Git workflow
 
