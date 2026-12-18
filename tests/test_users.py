@@ -64,4 +64,4 @@ def test_role_permissions():
     assert can_access("analyst", "alerts") and can_access("analyst", "analyses")
     assert not can_access("analyst", "users") and not can_access("analyst", "transactions")
     assert not can_access(None, "dashboard")
-    assert pages_for("analyst") == ["dashboard", "alerts", "analyses"]
+    assert pages_for("analyst") == ["dashboard", "alerts", "network", "analyses"]

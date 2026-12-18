@@ -55,7 +55,13 @@ python scripts/sync_graph.py
 # 7. Run an analysis (rules R1, R2, R3): alerts are stored in MongoDB
 python scripts/run_analysis.py
 
-# 8. Run the tests (integration tests against the real databases: set RUN_INTEGRATION=1)
+# 8. Create the first administrator (the password is asked, then stored as a bcrypt hash)
+python scripts/create_user.py <username> admin
+
+# 9. Start the dashboard, then sign in at http://localhost:8501
+streamlit run app/streamlit_app.py
+
+# 10. Run the tests (integration tests against the real databases: set RUN_INTEGRATION=1)
 pytest
 ```
 
@@ -69,6 +75,7 @@ pytest
 - [Fictitious dataset and import](docs/dataset.md)
 - [Detection rules, priorities and analysis history](docs/rules.md)
 - [Analysis queries (MongoDB aggregations, Cypher traversals)](docs/queries.md)
+- [Streamlit interface: pages and roles](app/README.md)
 
 ## Git workflow
 

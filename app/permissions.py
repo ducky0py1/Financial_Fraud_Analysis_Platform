@@ -5,6 +5,7 @@ from __future__ import annotations
 PAGES = {
     "dashboard": {"admin", "analyst"},
     "alerts": {"admin", "analyst"},
+    "network": {"admin", "analyst"},
     "analyses": {"admin", "analyst"},     # history + launch an analysis
     "transactions": {"admin"},            # import and CRUD (sprint 5)
     "users": {"admin"},
