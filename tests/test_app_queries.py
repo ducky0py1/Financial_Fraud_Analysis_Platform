@@ -78,3 +78,14 @@ def test_network_and_alert_subgraph(env):
     assert {t for e in sub["edges"] for t in e["transactions"]} == set(ids)
     assert set(alert["entities"]["accounts"]) <= {n["id"] for n in sub["nodes"]}
     assert queries.graph_transaction_count(driver, database) == 500
+
+
+def test_report_follows_the_filters(env):
+    from app import queries
+    from reports.pdf_report import build_pdf
+
+    db, _, _ = env
+    ctx = queries.report_context(db, "tester", rules=["R3"])
+    assert len(ctx.alerts) == 4 and {a["rule"] for a in ctx.alerts} == {"R3"}
+    assert set(ctx.transactions) == {t for a in ctx.alerts for t in a["entities"]["transactions"]}
+    assert build_pdf(ctx).startswith(b"%PDF")

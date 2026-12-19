@@ -8,7 +8,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from app import data, network, queries, theme
-from app.views.common import run_analysis_button, show_last_summary, sync_pill
+from app.views.common import export_pdf_button, run_analysis_button, show_last_summary, sync_pill
 from app.views.login import require
 
 require("dashboard")
@@ -16,16 +16,18 @@ show_last_summary()
 db = data.database()
 stats = queries.overview(db)
 
-left, right = st.columns([2.2, 3], vertical_alignment="bottom")
+left, right = st.columns([1.8, 3.4], vertical_alignment="bottom")
 with left:
     theme.header("Monitoring › Overview", "Fraud overview")
 with right:
     period = ""
     if stats["first"]:
         period = f'{stats["first"]:%d %b} – {stats["last"]:%d %b %Y}'
-    c1, c2 = st.columns([2.6, 1], vertical_alignment="center")
+    c1, c3, c2 = st.columns([2.6, 1, 1], vertical_alignment="center")
     c1.markdown(f'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'
                 f'<span class="pill">▦ {period}</span>{sync_pill()}</div>', unsafe_allow_html=True)
+    with c3:
+        export_pdf_button("pdf_overview")
     with c2:
         run_analysis_button("run_overview")
 

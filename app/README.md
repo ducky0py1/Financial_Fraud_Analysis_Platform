@@ -12,8 +12,8 @@ Users page.
 
 | Page | Roles | Content |
 |---|---|---|
-| Overview | admin, analyst | KPIs, entity network (Neo4j), alerts by rule and by priority, last analysis, daily activity, priority queue |
-| Alerts | admin, analyst | Filters by rule, priority and period (combinable); selecting an alert shows the suspicious path dot by dot, why it was raised, the entities and the alert graph |
+| Overview | admin, analyst | Export PDF and Run analysis buttons, KPIs, entity network (Neo4j), alerts by rule and by priority, last analysis, daily activity, priority queue |
+| Alerts | admin, analyst | Filters by rule, priority and period (combinable), Export PDF of the filtered alerts; selecting an alert shows the suspicious path dot by dot, why it was raised, the entities and the alert graph |
 | Network explorer | admin, analyst | Neighbourhood of an account, device or merchant, 1 to 3 steps away |
 | Analyses | admin, analyst | History of every analysis run and a Run analysis button |
 | Transactions | admin | Searchable list (import and create / edit / delete come in sprint 5) |
@@ -29,3 +29,10 @@ The role is checked on every page, not only hidden in the menu (`app/permissions
 | `network.py` | Network drawing with pyvis (small dots on a dark background) |
 | `data.py` | Connections shared by all sessions |
 | `views/` | One file per page |
+
+## PDF report
+
+`reports/pdf_report.py` builds the report with reportlab: cover with the context (analysis, date, author,
+filters), summary (key figures, alerts by rule and by priority), one page per alert (why, path drawn dot
+by dot, entities, transactions) and an appendix with the rules. On the Alerts page the report contains only
+the alerts that match the filters.

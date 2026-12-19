@@ -44,3 +44,23 @@ def show_last_summary() -> None:
                  f"({summary.new_alerts} new, {summary.repeated_alerts} seen before).", icon=":material/check_circle:")
     else:
         st.error(f"{summary.run_id} {summary.status}: " + "; ".join(summary.errors))
+
+
+def export_pdf_button(key: str, rules=None, priorities=None, start=None, end=None) -> None:
+    """Download the PDF report; it is built only when the button is clicked, with the given filters."""
+    from datetime import datetime
+
+    from reports.pdf_report import build_pdf
+
+    user = data.current_user() or {}
+    author = user.get("full_name") or user.get("username", "app")
+    run = queries.last_run(data.database())
+    name = f"excellia_report_{run['run_id'] if run else 'no-run'}_{datetime.now():%Y%m%d_%H%M}.pdf"
+
+    def make() -> bytes:
+        ctx = queries.report_context(data.database(), author, rules, priorities, start, end)
+        log.info("%s exported the PDF report (%d alerts)", author, len(ctx.alerts))
+        return build_pdf(ctx)
+
+    st.download_button("Export PDF", data=make, file_name=name, mime="application/pdf", key=key,
+                       icon=":material/picture_as_pdf:", on_click="ignore", use_container_width=True)

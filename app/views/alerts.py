@@ -9,13 +9,15 @@ import streamlit as st
 
 from app import data, queries, theme
 from app.views import alert_detail
-from app.views.common import show_last_summary
+from app.views.common import export_pdf_button, show_last_summary
 from app.views.login import require
 
 require("alerts")
 show_last_summary()
 db = data.database()
-theme.header("Monitoring › Alerts", "Alerts")
+head, button = st.columns([5, 1], vertical_alignment="bottom")
+with head:
+    theme.header("Monitoring › Alerts", "Alerts")
 st.write("")
 
 stats = queries.overview(db)
@@ -34,6 +36,8 @@ start = end = None
 if isinstance(period, tuple) and len(period) == 2:
     start, end = datetime.combine(period[0], time.min), datetime.combine(period[1], time.max)
 alerts = queries.list_alerts(db, rules or None, priorities or None, start, end)
+with button:
+    export_pdf_button("pdf_alerts", rules or None, priorities or None, start, end)
 
 st.write("")
 with st.container(key="card_list"):
