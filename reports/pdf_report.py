@@ -20,7 +20,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (CondPageBreak, Flowable, PageBreak, Paragraph, SimpleDocTemplate,
                                 Spacer, Table, TableStyle)
 
-APP_NAME = "Sentinel"
+APP_NAME = "Excellia"
 NAVY = colors.HexColor("#0d2c7a")
 BLUE = colors.HexColor("#0031e1")
 INK = colors.HexColor("#0b1b3a")

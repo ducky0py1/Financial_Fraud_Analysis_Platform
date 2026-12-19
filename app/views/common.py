@@ -30,7 +30,7 @@ def run_analysis_button(key: str) -> None:
         user = data.current_user()
         with st.spinner("Running the three rules on the graph…"):
             summary = run_analysis(data.database(), data.driver(), database=data.neo4j_database(),
-                                   triggered_by=user["username"] if user else "app")
+                                   triggered_by=(user.get("full_name") or user["username"]) if user else "app")
         st.session_state["last_summary"] = summary
         st.rerun()
 

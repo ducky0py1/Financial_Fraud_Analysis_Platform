@@ -46,8 +46,10 @@ st.logo(str(ROOT / "app" / "assets" / "logo.svg"), size="large",
 page = st.navigation(sections)
 
 with st.sidebar:
-    initials = theme.esc(user["username"][:2].upper())
-    st.markdown(f'<div class="side-user"><span class="avatar">{initials}</span><div><b>{theme.esc(user["username"])}</b>'
+    name = user.get("full_name") or user["username"]
+    parts = name.split()
+    initials = theme.esc((parts[0][0] + parts[-1][0]) if len(parts) > 1 else name[:2]).upper()
+    st.markdown(f'<div class="side-user"><span class="avatar">{initials}</span><div><b>{theme.esc(name)}</b>'
                 f'<small>{"Administrator" if role == "admin" else "Financial analyst"}</small></div></div>',
                 unsafe_allow_html=True)
     if st.button("Log out", icon=":material/logout:", use_container_width=True):

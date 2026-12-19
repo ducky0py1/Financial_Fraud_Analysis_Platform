@@ -10,7 +10,7 @@ import html
 
 import streamlit as st
 
-APP_NAME = "Sentinel"
+APP_NAME = "Excellia"
 
 BLUE = "#0031e1"
 NAVY = "#0d2c7a"

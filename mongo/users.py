@@ -54,11 +54,12 @@ def public(user: dict | None) -> dict | None:
     return {k: v for k, v in user.items() if k not in ("password_hash", "_id")}
 
 
-def create_user(db: Database, username: str, password: str, role: str) -> dict:
+def create_user(db: Database, username: str, password: str, role: str, full_name: str | None = None) -> dict:
     errors = validate_new_user(username, password, role)
     if errors:
         raise UserError(" ".join(errors))
-    doc = {"username": username, "password_hash": hash_password(password), "role": role,
+    doc = {"username": username, "full_name": (full_name or "").strip() or None,
+           "password_hash": hash_password(password), "role": role,
            "active": True, "created_at": datetime.now(timezone.utc), "last_login": None}
     try:
         db[USERS].insert_one(doc)
@@ -107,6 +108,15 @@ def set_active(db: Database, username: str, active: bool) -> None:
             db[USERS].count_documents({"username": username, "role": "admin"}):
         raise UserError("The platform must keep at least one active administrator.")
     _update(db, username, {"active": active})
+
+
+def set_full_name(db: Database, username: str, full_name: str | None) -> None:
+    """Name shown in the interface and in reports (the username stays the login)."""
+    _update(db, username, {"full_name": (full_name or "").strip() or None})
+
+
+def display_name(user: dict) -> str:
+    return user.get("full_name") or user["username"]
 
 
 def reset_password(db: Database, username: str, new_password: str) -> None:

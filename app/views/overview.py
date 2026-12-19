@@ -86,7 +86,7 @@ with side:
                          tooltip=["rule", "alerts"]))
         center = alt.Chart(pd.DataFrame({"t": [str(stats["alerts"])]})).mark_text(
             font="Lora", fontSize=26, fontWeight=600, color=theme.INK).encode(text="t:N")
-        st.altair_chart((donut + center).properties(height=180, background="#ffffff").configure_view(stroke=None),
+        st.altair_chart((donut + center).properties(height=180, background="#ffffff", padding={"left": 14, "top": 6, "right": 6, "bottom": 6}).configure_view(stroke=None),
                         use_container_width=True)
 
     with st.container(key="card_priority"):

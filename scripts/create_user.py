@@ -26,12 +26,13 @@ def main() -> int:
     except ConfigError as exc:
         print(f"[FAIL] {exc}")
         return 1
+    full_name = input("Full name shown in the app (optional): ").strip() or None
     password = getpass.getpass("Password: ")
     if password != getpass.getpass("Confirm password: "):
         print("[FAIL] The two passwords are different.")
         return 1
     try:
-        create_user(get_database(settings), username, password, role)
+        create_user(get_database(settings), username, password, role, full_name)
     except UserError as exc:
         print(f"[FAIL] {exc}")
         return 1

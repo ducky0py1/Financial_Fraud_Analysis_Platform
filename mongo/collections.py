@@ -80,6 +80,7 @@ USER_SCHEMA = {
         "required": ["username", "password_hash", "role", "active", "created_at"],
         "properties": {
             "username": {"bsonType": "string", "minLength": 3},
+            "full_name": {"bsonType": ["string", "null"]},
             "password_hash": {"bsonType": "string"},
             "role": {"enum": list(ROLES)},
             "active": {"bsonType": "bool"},

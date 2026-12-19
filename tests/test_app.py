@@ -57,7 +57,7 @@ def test_good_password_opens_a_session(db):
         at.run()
     except Exception:  # noqa: BLE001 - the dashboard needs Neo4j; only the session matters here
         pass
-    assert at.session_state["user"] == {"username": "ana", "role": "analyst"}
+    assert at.session_state["user"] == {"username": "ana", "role": "analyst", "full_name": None}
 
 
 def test_roles():

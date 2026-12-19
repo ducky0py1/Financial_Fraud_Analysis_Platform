@@ -65,3 +65,20 @@ def test_role_permissions():
     assert not can_access("analyst", "users") and not can_access("analyst", "transactions")
     assert not can_access(None, "dashboard")
     assert pages_for("analyst") == ["dashboard", "alerts", "network", "analyses"]
+
+
+def test_full_name_is_optional_and_editable():
+    import mongomock
+
+    from mongo.users import authenticate, create_user, display_name, set_full_name
+
+    db = mongomock.MongoClient()["names"]
+    create_user(db, "zaineb", "a-good-pass-1", "admin", "  Zaineb LAAROUSSI ")
+    create_user(db, "ana", "a-good-pass-1", "analyst")
+    user = authenticate(db, "zaineb", "a-good-pass-1")
+    assert user["full_name"] == "Zaineb LAAROUSSI" and display_name(user) == "Zaineb LAAROUSSI"
+    assert display_name(authenticate(db, "ana", "a-good-pass-1")) == "ana"
+    set_full_name(db, "ana", "Analyst One")
+    assert display_name(authenticate(db, "ana", "a-good-pass-1")) == "Analyst One"
+    set_full_name(db, "ana", "")
+    assert authenticate(db, "ana", "a-good-pass-1")["full_name"] is None

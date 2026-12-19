@@ -34,7 +34,8 @@ def render() -> None:
                     st.error("Wrong username or password, or the account is disabled.")
                 else:
                     log.info("User %s signed in", user["username"])
-                    st.session_state["user"] = {"username": user["username"], "role": user["role"]}
+                    st.session_state["user"] = {"username": user["username"], "role": user["role"],
+                                                "full_name": user.get("full_name")}
                     st.rerun()
             st.caption("No account yet? An administrator creates it with `python scripts/create_user.py`.")
 
