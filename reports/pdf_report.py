@@ -133,9 +133,9 @@ def donut(by_rule: dict[str, int]) -> Drawing:
                  textAnchor="middle"))
     for i, (rule, n) in enumerate(by_rule.items()):
         y = 29 * mm - i * 7 * mm
-        d.add(Circle(46 * mm, y + 1.2, 1.6 * mm, fillColor=RULE_COLORS[rule], strokeColor=None))
-        d.add(String(49 * mm, y, f"{rule} · {RULE_NAMES[rule]}", fontName="Helvetica", fontSize=7.5, fillColor=INK))
-        d.add(String(WIDTH / 2 + 2 * mm, y, str(n), fontName="Times-Bold", fontSize=10, fillColor=INK,
+        d.add(Circle(44 * mm, y + 1.2, 1.6 * mm, fillColor=RULE_COLORS[rule], strokeColor=None))
+        d.add(String(47 * mm, y, f"{rule} · {RULE_NAMES[rule]}", fontName="Helvetica", fontSize=7.5, fillColor=INK))
+        d.add(String(WIDTH / 2 - 6 * mm, y, str(n), fontName="Times-Bold", fontSize=10, fillColor=INK,
                      textAnchor="end"))
     return d
 
