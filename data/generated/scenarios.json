@@ -1,0 +1,173 @@
+[
+  {
+    "rule": "R1",
+    "description": "Device DEV107 used by 3 distinct accounts",
+    "device_id": "DEV107",
+    "accounts": [
+      "ACC061",
+      "ACC029",
+      "ACC026"
+    ],
+    "transaction_ids": [
+      "TRX0409",
+      "TRX0346",
+      "TRX0350"
+    ]
+  },
+  {
+    "rule": "R1",
+    "description": "Device DEV108 used by 4 distinct accounts",
+    "device_id": "DEV108",
+    "accounts": [
+      "ACC047",
+      "ACC069",
+      "ACC054",
+      "ACC072"
+    ],
+    "transaction_ids": [
+      "TRX0134",
+      "TRX0145",
+      "TRX0135",
+      "TRX0197"
+    ]
+  },
+  {
+    "rule": "R1",
+    "description": "Device DEV109 used by 5 distinct accounts",
+    "device_id": "DEV109",
+    "accounts": [
+      "ACC053",
+      "ACC025",
+      "ACC035",
+      "ACC006",
+      "ACC060"
+    ],
+    "transaction_ids": [
+      "TRX0038",
+      "TRX0025",
+      "TRX0048",
+      "TRX0058",
+      "TRX0024"
+    ]
+  },
+  {
+    "rule": "R2",
+    "description": "3 accounts paid beneficiary BEN101 within 6 hours",
+    "beneficiary_id": "BEN101",
+    "accounts": [
+      "ACC064",
+      "ACC057",
+      "ACC024"
+    ],
+    "transaction_ids": [
+      "TRX0461",
+      "TRX0462",
+      "TRX0464"
+    ]
+  },
+  {
+    "rule": "R2",
+    "description": "4 accounts paid beneficiary BEN102 within 6 hours",
+    "beneficiary_id": "BEN102",
+    "accounts": [
+      "ACC023",
+      "ACC012",
+      "ACC043",
+      "ACC050"
+    ],
+    "transaction_ids": [
+      "TRX0068",
+      "TRX0067",
+      "TRX0072",
+      "TRX0070"
+    ]
+  },
+  {
+    "rule": "R2",
+    "description": "5 accounts paid beneficiary BEN103 within 6 hours",
+    "beneficiary_id": "BEN103",
+    "accounts": [
+      "ACC077",
+      "ACC066",
+      "ACC075",
+      "ACC067",
+      "ACC076"
+    ],
+    "transaction_ids": [
+      "TRX0084",
+      "TRX0080",
+      "TRX0086",
+      "TRX0085",
+      "TRX0081"
+    ]
+  },
+  {
+    "rule": "R3",
+    "description": "Chain of 3 transfers: ACC078 -> ACC104 -> ACC105 -> ACC106",
+    "accounts": [
+      "ACC078",
+      "ACC104",
+      "ACC105",
+      "ACC106"
+    ],
+    "transaction_ids": [
+      "TRX0216",
+      "TRX0218",
+      "TRX0221"
+    ]
+  },
+  {
+    "rule": "R3",
+    "description": "Chain of 4 transfers: ACC005 -> ACC107 -> ACC108 -> ACC109 -> ACC110",
+    "accounts": [
+      "ACC005",
+      "ACC107",
+      "ACC108",
+      "ACC109",
+      "ACC110"
+    ],
+    "transaction_ids": [
+      "TRX0329",
+      "TRX0330",
+      "TRX0334",
+      "TRX0337"
+    ]
+  },
+  {
+    "rule": "R3",
+    "description": "Chain of 5 transfers: ACC021 -> ACC111 -> ACC112 -> ACC113 -> ACC114 -> ACC115",
+    "accounts": [
+      "ACC021",
+      "ACC111",
+      "ACC112",
+      "ACC113",
+      "ACC114",
+      "ACC115"
+    ],
+    "transaction_ids": [
+      "TRX0320",
+      "TRX0321",
+      "TRX0322",
+      "TRX0323",
+      "TRX0324"
+    ]
+  },
+  {
+    "rule": "R1+R3",
+    "description": "Mule ring on device DEV119: ACC034 -> ACC116 -> ACC117 -> ACC118 -> ACC022",
+    "device_id": "DEV119",
+    "accounts": [
+      "ACC034",
+      "ACC116",
+      "ACC117",
+      "ACC118",
+      "ACC022"
+    ],
+    "transaction_ids": [
+      "TRX0367",
+      "TRX0369",
+      "TRX0370",
+      "TRX0373"
+    ]
+  }
+]
