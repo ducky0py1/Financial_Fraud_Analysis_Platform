@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import logging
+from pathlib import Path
 
 import streamlit as st
 
@@ -11,14 +13,29 @@ from mongo.users import authenticate
 
 log = logging.getLogger(__name__)
 
+_BG = Path(__file__).resolve().parent.parent / "assets" / "login_bg.svg"
+
+
+def _background_css() -> str:
+    """Dark network of small dots with yellow suspicious chains, behind the login card."""
+    try:
+        data = base64.b64encode(_BG.read_bytes()).decode()
+    except OSError:  # the page still works without the picture
+        return ".stApp { background: #0a1328; }"
+    return (f'.stApp {{ background: #0a1328 url("data:image/svg+xml;base64,{data}") center / cover no-repeat fixed; }}'
+            '.login-tagline { color: #ffffff; font: 600 30px/38px "Lora", serif; text-align: center; margin: 7vh 0 6px; }'
+            '.login-kicker { color: #ffcc33; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-align: center; margin-bottom: 22px; }'
+            'div[class*="st-key-card_login"] { box-shadow: 0 10px 40px rgba(0,0,0,.45); }'
+            'div[class*="st-key-card_login"] [data-testid="stCaptionContainer"] { color: #4a5878; }')
+
 
 def render() -> None:
-    st.markdown('<style>[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none}</style>',
-                unsafe_allow_html=True)
+    st.markdown('<style>[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none}'
+                + _background_css() + '</style>', unsafe_allow_html=True)
     _, middle, _ = st.columns([1, 1.1, 1])
     with middle:
-        st.write("")
-        st.write("")
+        st.markdown('<div class="login-tagline">Seeing fraud in the links</div>'
+                    '<div class="login-kicker">MONGODB · NEO4J · EXPLAINABLE RULES</div>', unsafe_allow_html=True)
         with st.container(key="card_login"):
             st.markdown(f'<div class="login-brand">{theme.LOGO_SVG}<span>{theme.APP_NAME}</span></div>'
                         '<p class="card-sub" style="margin-top:6px">Financial fraud analysis platform</p>',
