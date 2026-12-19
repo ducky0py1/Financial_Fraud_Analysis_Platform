@@ -168,3 +168,15 @@ def window_text(alert: dict) -> tuple[datetime | None, datetime | None]:
     d = alert.get("details", {})
     start, end = d.get("window_start"), d.get("window_end")
     return (to_datetime(start) if start else None, to_datetime(end) if end else None)
+
+
+def report_context(db: Database, generated_by: str, rules=None, priorities=None, start=None, end=None):
+    """Everything the PDF report needs, with the same filters as the Alerts page."""
+    from reports.pdf_report import ReportContext
+
+    alerts = list_alerts(db, rules, priorities, start, end)
+    ids = sorted({t for a in alerts for t in a["entities"].get("transactions", [])})
+    txs = {t["transaction_id"]: t for t in transactions(db, ids)}
+    return ReportContext(generated_by=generated_by, run=last_run(db), alerts=alerts, transactions=txs,
+                         overview=overview(db),
+                         filters={"rules": rules, "priorities": priorities, "start": start, "end": end})
