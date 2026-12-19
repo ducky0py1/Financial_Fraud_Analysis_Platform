@@ -8,6 +8,7 @@ skipped, so running the same import twice never creates duplicates.
 from __future__ import annotations
 
 import csv
+import io
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -43,15 +44,20 @@ class ImportReport:
 def read_file(path: str | Path) -> list[dict]:
     """Read a .json (array of objects) or .csv file into a list of dicts."""
     path = Path(path)
-    suffix = path.suffix.lower()
+    return parse_content(path.name, path.read_bytes())
+
+
+def parse_content(filename: str, content: bytes) -> list[dict]:
+    """Same as read_file, for a file received as bytes (upload in the web interface)."""
+    suffix = Path(filename).suffix.lower()
+    text = content.decode("utf-8-sig")
     if suffix == ".json":
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(text)
         if not isinstance(data, list):
             raise ValueError("The JSON file must contain an array of transactions.")
         return data
     if suffix == ".csv":
-        with open(path, newline="", encoding="utf-8-sig") as fh:
-            return [_csv_row(row) for row in csv.DictReader(fh)]
+        return [_csv_row(row) for row in csv.DictReader(io.StringIO(text, newline=""))]
     raise ValueError(f"Unsupported file type '{suffix}': use .json or .csv.")
 
 
