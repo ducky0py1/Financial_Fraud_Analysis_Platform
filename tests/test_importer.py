@@ -63,3 +63,26 @@ def test_reads_csv_with_empty_optional_fields(tmp_path):
     )
     rows = read_file(csv_file)
     assert rows[0]["amount"] == 99.5 and rows[0]["receiver_account"] is None
+
+
+def test_uploaded_content_is_parsed_like_a_file():
+    from mongo.importer import parse_content
+
+    rows = parse_content("x.csv", "transaction_id,amount,receiver_account\nTRX0001,12.5,\n".encode("utf-8-sig"))
+    assert rows == [{"transaction_id": "TRX0001", "amount": 12.5, "receiver_account": None}]
+    assert parse_content("x.json", b'[{"transaction_id": "TRX0001"}]') == [{"transaction_id": "TRX0001"}]
+
+
+def test_unreadable_uploads_give_a_clear_message():
+    import json
+
+    import pytest
+
+    from mongo.importer import parse_content
+
+    with pytest.raises(ValueError, match="Unsupported file type '.xlsx'"):
+        parse_content("data.xlsx", b"...")
+    with pytest.raises(ValueError, match="must contain an array of transactions"):
+        parse_content("x.json", b'{"transaction_id": "TRX0001"}')
+    with pytest.raises(json.JSONDecodeError):
+        parse_content("x.json", b"[not json")

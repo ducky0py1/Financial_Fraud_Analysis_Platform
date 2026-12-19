@@ -55,6 +55,9 @@ python scripts/sync_graph.py
 # 7. Run an analysis (rules R1, R2, R3): alerts are stored in MongoDB
 python scripts/run_analysis.py
 
+# 7b. Check that Neo4j matches MongoDB (add --repair to rebuild the graph if not)
+python scripts/check_consistency.py
+
 # 8. Create the first administrator (the password is asked, then stored as a bcrypt hash)
 python scripts/create_user.py <username> admin
 
@@ -76,6 +79,7 @@ pytest
 - [Detection rules, priorities and analysis history](docs/rules.md)
 - [Analysis queries (MongoDB aggregations, Cypher traversals)](docs/queries.md)
 - [Streamlit interface: pages and roles](app/README.md)
+- [PDF report of an analysis](docs/pdf_report.md)
 
 ## Git workflow
 

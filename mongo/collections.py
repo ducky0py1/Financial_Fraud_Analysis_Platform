@@ -69,6 +69,7 @@ ANALYSIS_RUN_SCHEMA = {
             "new_alerts": {"bsonType": ["int", "long"], "minimum": 0},
             "repeated_alerts": {"bsonType": ["int", "long"], "minimum": 0},
             "alerts_per_rule": {"bsonType": "object"},
+            "thresholds": {"bsonType": "object"},  # rule settings used by this run
             "errors": _string_list,
         },
     }

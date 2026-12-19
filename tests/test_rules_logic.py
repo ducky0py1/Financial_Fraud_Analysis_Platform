@@ -60,3 +60,17 @@ def test_entity_hit_by_several_rules_is_high_priority():
     assign_priorities([r1, r3, other])
     assert r1.priority == "high" and r3.priority == "high" and other.priority == "low"
     assert r1.details["also_detected_by"] == ["R3"]
+
+
+def test_thresholds_from_env():
+    import pytest
+
+    assert RuleSettings.from_env({}) == RuleSettings()
+    s = RuleSettings.from_env({"R1_MIN_ACCOUNTS": "4", "R2_WINDOW_HOURS": " 48 ", "R3_MIN_TRANSFERS": ""})
+    assert (s.r1_min_accounts, s.r2_window_hours, s.r3_min_transfers) == (4, 48, 3)
+    with pytest.raises(ValueError, match="R1_MIN_ACCOUNTS must be a whole number"):
+        RuleSettings.from_env({"R1_MIN_ACCOUNTS": "three"})
+    with pytest.raises(ValueError, match="R2_MIN_SENDERS must be at least 2"):
+        RuleSettings.from_env({"R2_MIN_SENDERS": "1"})
+    with pytest.raises(ValueError, match="R3_MAX_TRANSFERS"):
+        RuleSettings.from_env({"R3_MIN_TRANSFERS": "5", "R3_MAX_TRANSFERS": "4"})

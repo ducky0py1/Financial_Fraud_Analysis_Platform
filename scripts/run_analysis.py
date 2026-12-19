@@ -15,6 +15,7 @@ from graph.client import get_driver  # noqa: E402
 from logging_setup import setup_logging  # noqa: E402
 from mongo.client import get_database  # noqa: E402
 from mongo.collections import ALERTS  # noqa: E402
+from rules.base import RuleSettings  # noqa: E402
 from rules.engine import run_analysis  # noqa: E402
 
 NAMES = {"R1": "shared device", "R2": "common beneficiary", "R3": "transfer chain"}
@@ -24,13 +25,18 @@ def main() -> int:
     setup_logging()
     try:
         settings = load_settings()
-    except ConfigError as exc:
+        thresholds = RuleSettings.from_env()
+    except (ConfigError, ValueError) as exc:
         print(f"[FAIL] {exc}")
         return 1
     db = get_database(settings)
     with get_driver(settings) as driver:
-        summary = run_analysis(db, driver, database=settings.neo4j_database, triggered_by="cli")
+        summary = run_analysis(db, driver, thresholds, database=settings.neo4j_database,
+                               triggered_by="cli")
 
+    print(f"       Thresholds: R1 {thresholds.r1_min_accounts} accounts / {thresholds.r1_window_days} days, "
+          f"R2 {thresholds.r2_min_senders} senders / {thresholds.r2_window_hours} h, "
+          f"R3 {thresholds.r3_min_transfers} transfers / {thresholds.r3_window_hours} h")
     if summary.status != "completed":
         print(f"[FAIL] Analysis {summary.run_id} failed: {'; '.join(summary.errors)}")
         return 1

@@ -3,7 +3,11 @@
 An alert flags a **potentially** suspicious behaviour. It does not prove fraud: a shared device or a common
 beneficiary can have a legitimate explanation. Every alert carries a plain-language description of why it was raised.
 
-Default thresholds come from the specification (`rules/base.py`, `RuleSettings`).
+Default thresholds come from the specification (`rules/base.py`, `RuleSettings`). They can be changed in
+`.env` without touching the rule code (see `.env.example`): `R1_MIN_ACCOUNTS`, `R1_WINDOW_DAYS`,
+`R2_MIN_SENDERS`, `R2_WINDOW_HOURS`, `R3_MIN_TRANSFERS`, `R3_WINDOW_HOURS`, `R3_MAX_TRANSFERS`. A wrong value
+(not a whole number, a minimum below 2, a window below 1) stops the analysis with a clear message. Each analysis
+stores the thresholds it used (`analysis_runs.thresholds`), and the PDF report shows them.
 
 ## R1: shared device (`rules/r1_shared_device.py`)
 

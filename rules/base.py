@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import os
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timedelta
 from typing import Callable, Iterable, TypeVar
 
 
 @dataclass(frozen=True)
 class RuleSettings:
-    """Thresholds of the three rules (values from the specification, to be made configurable)."""
+    """Thresholds of the three rules. Defaults come from the specification; each one can be
+    changed in .env (R1_MIN_ACCOUNTS, R1_WINDOW_DAYS, ...) without touching the rule code."""
     r1_min_accounts: int = 3
     r1_window_days: int = 30
     r2_min_senders: int = 3
@@ -17,6 +19,46 @@ class RuleSettings:
     r3_min_transfers: int = 3
     r3_window_hours: int = 24
     r3_max_transfers: int = 10
+
+    @classmethod
+    def from_env(cls, environ=None) -> "RuleSettings":
+        """Read the thresholds from the environment (.env); missing ones keep their default."""
+        if environ is None:
+            from config import PROJECT_ROOT
+            from dotenv import load_dotenv
+
+            load_dotenv(PROJECT_ROOT / ".env", override=False)
+            environ = os.environ
+        values, errors = {}, []
+        for f in fields(cls):
+            name = f.name.upper()
+            raw = str(environ.get(name, "")).strip()
+            if not raw:
+                continue
+            try:
+                values[f.name] = int(raw)
+            except ValueError:
+                errors.append(f"{name} must be a whole number (got {raw!r})")
+        settings = cls(**values)
+        errors += settings.problems()
+        if errors:
+            raise ValueError("Invalid rule threshold(s) in .env: " + "; ".join(errors) + ".")
+        return settings
+
+    def problems(self) -> list[str]:
+        out = []
+        for name in ("r1_min_accounts", "r2_min_senders", "r3_min_transfers"):
+            if getattr(self, name) < 2:
+                out.append(f"{name.upper()} must be at least 2")
+        for name in ("r1_window_days", "r2_window_hours", "r3_window_hours"):
+            if getattr(self, name) < 1:
+                out.append(f"{name.upper()} must be at least 1")
+        if self.r3_max_transfers < self.r3_min_transfers:
+            out.append("R3_MAX_TRANSFERS must be at least R3_MIN_TRANSFERS")
+        return out
+
+    def as_dict(self) -> dict:
+        return asdict(self)
 
 
 @dataclass

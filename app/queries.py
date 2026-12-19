@@ -177,6 +177,13 @@ def report_context(db: Database, generated_by: str, rules=None, priorities=None,
     alerts = list_alerts(db, rules, priorities, start, end)
     ids = sorted({t for a in alerts for t in a["entities"].get("transactions", [])})
     txs = {t["transaction_id"]: t for t in transactions(db, ids)}
-    return ReportContext(generated_by=generated_by, run=last_run(db), alerts=alerts, transactions=txs,
+    run = last_run(db)
+    t = (run or {}).get("thresholds") or {}
+    thresholds = {k: v for k, v in {"r1": t.get("r1_min_accounts"), "r1d": t.get("r1_window_days"),
+                                    "r2": t.get("r2_min_senders"), "r2h": t.get("r2_window_hours"),
+                                    "r3": t.get("r3_min_transfers"), "r3h": t.get("r3_window_hours")}.items()
+                  if v is not None}
+    return ReportContext(generated_by=generated_by, run=run, alerts=alerts, transactions=txs,
+                         thresholds=thresholds,
                          overview=overview(db),
                          filters={"rules": rules, "priorities": priorities, "start": start, "end": end})

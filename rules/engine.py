@@ -63,6 +63,7 @@ def _store_alert(db: Database, d: Detection, run_id: str, now: datetime) -> bool
 def run_analysis(db: Database, driver: Driver, settings: RuleSettings = RuleSettings(),
                  database: str = "neo4j", triggered_by: str = "cli",
                  rules: list[str] | None = None) -> AnalysisSummary:
+    """Run the rules; pass settings=RuleSettings.from_env() to use the thresholds of .env."""
     rules = rules or list(RULES)
     run_id = next_id(db, ANALYSIS_RUNS, "RUN", width=3)
     started = datetime.now(timezone.utc)
@@ -70,7 +71,8 @@ def run_analysis(db: Database, driver: Driver, settings: RuleSettings = RuleSett
     db[ANALYSIS_RUNS].insert_one({"run_id": run_id, "started_at": started, "finished_at": None,
                                   "status": "running", "triggered_by": triggered_by,
                                   "transactions_examined": examined, "rules_executed": rules,
-                                  "alerts_count": 0, "errors": []})
+                                  "alerts_count": 0, "errors": [],
+                                  "thresholds": settings.as_dict()})
     summary = AnalysisSummary(run_id, "running", examined)
     try:
         detections: list[Detection] = []

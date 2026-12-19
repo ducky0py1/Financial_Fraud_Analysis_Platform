@@ -147,3 +147,14 @@ def test_analysis_on_generated_data_finds_exactly_the_injected_scenarios_and_doe
     runs = list(db[ANALYSIS_RUNS].find().sort("run_id", 1))
     assert [r["status"] for r in runs] == ["completed", "completed"]
     assert runs[0]["alerts_per_rule"] == {"R1": 4, "R2": 3, "R3": 4} and runs[0]["transactions_examined"] == 500
+
+
+def test_changing_a_threshold_changes_the_result_without_code(env):
+    """SCRUM-39: 3 accounts on one phone is an alert with the default threshold, not with R1_MIN_ACCOUNTS=4."""
+    from rules import r1_shared_device
+    from rules.base import RuleSettings
+
+    _, driver, database = env
+    load(env, [tx("ACC001", 0, "DEV050"), tx("ACC002", 24, "DEV050"), tx("ACC003", 48, "DEV050")])
+    assert len(r1_shared_device.detect(driver, RuleSettings.from_env({}), database)) == 1
+    assert r1_shared_device.detect(driver, RuleSettings.from_env({"R1_MIN_ACCOUNTS": "4"}), database) == []
