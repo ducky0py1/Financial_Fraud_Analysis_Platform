@@ -37,7 +37,7 @@ def render() -> None:
                     st.session_state["user"] = {"username": user["username"], "role": user["role"],
                                                 "full_name": user.get("full_name")}
                     st.rerun()
-            st.caption("No account yet? An administrator creates it with `python scripts/create_user.py`.")
+            st.caption("No account yet? Only an administrator can create it.")
 
 
 def logout() -> None:
