@@ -23,8 +23,7 @@ def _background_css() -> str:
     except OSError:  # the page still works without the picture
         return ".stApp { background: #0a1328; }"
     return (f'.stApp {{ background: #0a1328 url("data:image/svg+xml;base64,{data}") center / cover no-repeat fixed; }}'
-            '.login-tagline { color: #ffffff; font: 600 30px/38px "Lora", serif; text-align: center; margin: 7vh 0 6px; }'
-            '.login-kicker { color: #ffcc33; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-align: center; margin-bottom: 22px; }'
+            '.login-tagline { color: #ffffff; font: 600 30px/38px "Lora", serif; text-align: center; margin: 8vh 0 22px; }'
             'div[class*="st-key-card_login"] { box-shadow: 0 10px 40px rgba(0,0,0,.45); }'
             'div[class*="st-key-card_login"] [data-testid="stCaptionContainer"] { color: #4a5878; }')
 
@@ -34,8 +33,7 @@ def render() -> None:
                 + _background_css() + '</style>', unsafe_allow_html=True)
     _, middle, _ = st.columns([1, 1.1, 1])
     with middle:
-        st.markdown('<div class="login-tagline">Seeing fraud in the links</div>'
-                    '<div class="login-kicker">MONGODB · NEO4J · EXPLAINABLE RULES</div>', unsafe_allow_html=True)
+        st.markdown('<div class="login-tagline">Seeing fraud in the links</div>', unsafe_allow_html=True)
         with st.container(key="card_login"):
             st.markdown(f'<div class="login-brand">{theme.LOGO_SVG}<span>{theme.APP_NAME}</span></div>'
                         '<p class="card-sub" style="margin-top:6px">Financial fraud analysis platform</p>',
